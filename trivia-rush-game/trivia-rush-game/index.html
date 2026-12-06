@@ -1,0 +1,140 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Trivia Rush</title><style>
+:root{--b1:#eef0ff;--b2:#d9d4ff;--fg:#1b1840;--cd:#ffffffcc;--ac:#6a4cff;--a2:#ff5fa2;--ok:#16a362;--no:#e0443f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--b1:#1a1446;--b2:#0b0a1f;--fg:#f2f0ff;--cd:#ffffff14;--ac:#8f7bff;--a2:#ff6fb0;--ok:#35d58b;--no:#ff6a66;color-scheme:dark}}
+:root[data-theme="dark"]{--b1:#1a1446;--b2:#0b0a1f;--fg:#f2f0ff;--cd:#ffffff14;--ac:#8f7bff;--a2:#ff6fb0;--ok:#35d58b;--no:#ff6a66;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;min-height:100%}
+body{background:radial-gradient(120% 80% at 50% 0,var(--b1),var(--b2));background-attachment:fixed;color:var(--fg);font:16px/1.3 system-ui,sans-serif}
+#app{max-width:460px;margin:auto;padding:18px 16px 28px;min-height:100vh}.s{display:none;animation:in .3s}.s.on{display:block}@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.logo{font-size:44px;font-weight:900;letter-spacing:-1px;text-align:center;margin:36px 0 4px}.logo b{background:linear-gradient(90deg,var(--ac),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{text-align:center;opacity:.7;margin:0 0 28px}
+.big,.mc{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--cd);border:1px solid #ffffff22;border-radius:20px;padding:18px;margin:10px 0;color:var(--fg);font:inherit;cursor:pointer;backdrop-filter:blur(8px);transition:transform .12s}
+.big:active,.mc:active,.op:active{transform:scale(.97)}.big i,.mc i{font-style:normal;font-size:34px}.big b,.mc b{display:block;font-size:19px}.big span,.mc span{font-size:14px;opacity:.7}
+.mc.sel{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac) inset}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}.top h2{margin:0;font-size:18px;flex:1}
+.ib{width:40px;height:40px;border-radius:50%;border:0;background:var(--cd);color:var(--fg);font-size:18px;cursor:pointer}
+.chip{display:block;width:fit-content;margin:18px auto 0;padding:6px 12px;border-radius:99px;background:var(--cd);font-size:12px}
+.pill{display:flex;gap:8px}.pill button{flex:1;padding:12px;border-radius:14px;border:2px solid transparent;background:var(--cd);color:var(--fg);font:inherit;font-weight:700;cursor:pointer}.pill button.sel{border-color:var(--ac)}
+.cta{width:100%;padding:16px;margin-top:18px;border:0;border-radius:18px;font:inherit;font-size:18px;font-weight:800;color:#fff;background:linear-gradient(90deg,var(--ac),var(--a2));box-shadow:0 8px 24px #6a4cff55;cursor:pointer}
+.hud{display:flex;justify-content:space-between;font-weight:800;font-size:15px;margin:4px 2px 8px}.trk{height:10px;border-radius:9px;background:var(--cd);overflow:hidden}#bar{height:100%;width:100%;border-radius:9px;background:linear-gradient(90deg,var(--ac),var(--a2));transition:width .1s linear}
+#q{background:var(--cd);border-radius:20px;padding:22px 18px;margin:14px 0;font-size:20px;font-weight:700;min-height:96px;display:flex;align-items:center}
+.op{display:flex;align-items:center;gap:12px;width:100%;margin:8px 0;padding:14px;border-radius:16px;border:2px solid #ffffff22;background:var(--cd);color:var(--fg);font:inherit;font-weight:600;text-align:left;cursor:pointer;transition:transform .12s}
+.op em{font-style:normal;width:30px;height:30px;border-radius:9px;background:var(--ac);color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+.op.ok{background:var(--ok);color:#fff}.op.no{background:var(--no);color:#fff;animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#msg{text-align:center;font-weight:800;min-height:26px;color:var(--a2)}.card{background:var(--cd);border-radius:16px;padding:12px 14px;margin-top:10px;font-size:14px;line-height:1.7}
+#bd{position:relative;width:320px;height:320px;margin:6px auto}.t{position:absolute;width:36px;height:36px;margin:-18px;border-radius:50%;background:var(--cd);font-size:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;border:1px solid var(--ac)}
+.k{width:11px;height:11px;border-radius:50%;display:inline-block;border:1px solid #fff}.res{text-align:center;font-size:30px;font-weight:900;margin:30px 0 8px}
+</style></head><body><div id="app">
+<section id="home" class="s on"><div class="logo">TRIVIA<b>RUSH</b></div><p class="tag" data-i="tag"></p>
+<button class="big" data-o="0"><i>🎯</i><div><b data-i="solo"></b><span data-i="soloD"></span></div></button>
+<button class="big" data-o="1"><i>🌐</i><div><b data-i="online"></b><span data-i="onlineD"></span></div></button><div class="pill" id="lg" style="margin-top:22px"></div><small class="chip" id="src"></small></section>
+<section id="modes" class="s"><div class="top"><button class="ib" onclick="scr('home')">‹</button><h2 id="mt"></h2></div><div id="ml"></div>
+<div id="lvw"><p><b data-i="lives"></b></p><div class="pill" id="lvs"></div></div><button class="cta" id="go" data-i="play"></button></section>
+<section id="game" class="s"><div class="top"><button class="ib" onclick="quit()">✕</button><h2 id="gn"></h2></div><div class="hud"><span id="h1"></span><span id="h2"></span></div><div class="trk"><div id="bar"></div></div><div id="q"></div><div id="opts"></div><div id="msg"></div><div id="side"></div></section>
+<section id="over" class="s"><div class="res" id="ot"></div><div id="ob"></div><button class="cta" id="again" data-i="again"></button><button class="cta" style="background:var(--cd);color:var(--fg);box-shadow:none" onclick="scr('home')" data-i="home"></button></section>
+</div><script>
+const R=[
+["How many sides does a hexagon have?|Combien de côtés a un hexagone ?|¿Cuántos lados tiene un hexágono?|Wie viele Seiten hat ein Sechseck?|Quantos lados tem um hexágono?","6|5|7|8"],
+["How many planets orbit our Sun?|Combien de planètes tournent autour du Soleil ?|¿Cuántos planetas orbitan alrededor del Sol?|Wie viele Planeten umkreisen unsere Sonne?|Quantos planetas orbitam o Sol?","8|7|9|10"],
+["Chemical symbol for gold?|Symbole chimique de l’or ?|¿Símbolo químico del oro?|Chemisches Symbol für Gold?|Símbolo químico do ouro?","Au|Ag|Gd|Go"],
+["Year the Berlin Wall fell?|Année de la chute du mur de Berlin ?|¿Año de la caída del Muro de Berlín?|In welchem Jahr fiel die Berliner Mauer?|Ano da queda do Muro de Berlim?","1989|1985|1987|1991"],
+["Square root of 144?|Racine carrée de 144 ?|¿Raíz cuadrada de 144?|Quadratwurzel von 144?|Raiz quadrada de 144?","12|10|11|14"],
+["Smallest prime number?|Plus petit nombre premier ?|¿El número primo más pequeño?|Kleinste Primzahl?|Menor número primo?","2|1|3|0"],
+["Year the Titanic sank?|Année du naufrage du Titanic ?|¿Año del hundimiento del Titanic?|Jahr des Untergangs der Titanic?|Ano do naufrágio do Titanic?","1912|1905|1921|1898"],
+["First person on the Moon?|Premier humain sur la Lune ?|¿Primera persona en la Luna?|Wer betrat als Erster den Mond?|Primeira pessoa na Lua?","Neil Armstrong|Buzz Aldrin|Yuri Gagarin|Alan Shepard"],
+["Who painted the Mona Lisa?|Qui a peint la Joconde ?|¿Quién pintó la Mona Lisa?|Wer malte die Mona Lisa?|Quem pintou a Mona Lisa?","Leonardo da Vinci|Michelangelo|Raphael|Monet"],
+["Who wrote Hamlet?|Qui a écrit Hamlet ?|¿Quién escribió Hamlet?|Wer schrieb Hamlet?|Quem escreveu Hamlet?","Shakespeare|Dickens|Marlowe|Austen"],
+["Who wrote Les Misérables?|Qui a écrit Les Misérables ?|¿Quién escribió Los miserables?|Wer schrieb Die Elenden?|Quem escreveu Os Miseráveis?","Victor Hugo|Zola|Balzac|Camus"],
+["Who composed The Four Seasons?|Qui a composé Les Quatre Saisons ?|¿Quién compuso Las cuatro estaciones?|Wer komponierte Die vier Jahreszeiten?|Quem compôs As Quatro Estações?","Vivaldi|Mozart|Bach|Verdi"],
+["Who developed the theory of relativity?|Qui a élaboré la théorie de la relativité ?|¿Quién desarrolló la teoría de la relatividad?|Wer entwickelte die Relativitätstheorie?|Quem desenvolveu a teoria da relatividade?","Einstein|Newton|Galileo|Bohr"],
+["Chemical formula of water?|Formule chimique de l’eau ?|¿Fórmula química del agua?|Chemische Formel von Wasser?|Fórmula química da água?","H2O|CO2|O2|NaCl"],
+["How many strings does a standard guitar have?|Combien de cordes a une guitare classique ?|¿Cuántas cuerdas tiene una guitarra estándar?|Wie viele Saiten hat eine Standardgitarre?|Quantas cordas tem um violão padrão?","6|4|5|7"],
+["Players per football team on the pitch?|Joueurs par équipe de football sur le terrain ?|¿Jugadores por equipo de fútbol en el campo?|Spieler pro Fußballteam auf dem Platz?|Jogadores por equipe de futebol em campo?","11|9|10|12"],
+["Year the first iPhone launched?|Année de sortie du premier iPhone ?|¿Año del primer iPhone?|Erscheinungsjahr des ersten iPhones?|Ano do lançamento do primeiro iPhone?","2007|2003|2010|2005"],
+["Bones in an adult human body?|Os dans un corps humain adulte ?|¿Huesos en un cuerpo humano adulto?|Knochen im erwachsenen Menschen?|Ossos no corpo humano adulto?","206|180|250|300"],
+["Capital of Australia?|Capitale de l’Australie ?|¿Capital de Australia?|Hauptstadt von Australien?|Capital da Austrália?","Canberra|Sydney|Melbourne|Perth"],
+["Capital of Canada?|Capitale du Canada ?|¿Capital de Canadá?|Hauptstadt von Kanada?|Capital do Canadá?","Ottawa|Toronto|Vancouver|Montreal"],
+["Capital of Japan?|Capitale du Japon ?|¿Capital de Japón?|Hauptstadt von Japan?|Capital do Japão?","Tokyo|Kyoto|Osaka|Nagoya"],
+["Capital of Brazil?|Capitale du Brésil ?|¿Capital de Brasil?|Hauptstadt von Brasilien?|Capital do Brasil?","Brasília|Rio de Janeiro|São Paulo|Salvador"],
+["Capital of Switzerland?|Capitale de la Suisse ?|¿Capital de Suiza?|Hauptstadt der Schweiz?|Capital da Suíça?","Bern|Zurich|Geneva|Basel"],
+["Rings on the Olympic flag?|Anneaux du drapeau olympique ?|¿Anillos en la bandera olímpica?|Ringe auf der olympischen Flagge?|Anéis na bandeira olímpica?","5|4|6|7"],
+["Days in a leap year?|Jours dans une année bissextile ?|¿Días en un año bisiesto?|Tage in einem Schaltjahr?|Dias em um ano bissexto?","366|365|364|367"],
+["Boiling point of water at sea level (°C)?|Température d’ébullition de l’eau au niveau de la mer (°C) ?|¿Punto de ebullición del agua al nivel del mar (°C)?|Siedepunkt von Wasser auf Meereshöhe (°C)?|Ponto de ebulição da água ao nível do mar (°C)?","100|90|110|120"],
+["Letters in the Latin alphabet?|Lettres de l’alphabet latin ?|¿Letras del alfabeto latino?|Buchstaben im lateinischen Alphabet?|Letras do alfabeto latino?","26|24|25|28"],
+["Minutes in a day?|Minutes dans une journée ?|¿Minutos en un día?|Minuten an einem Tag?|Minutos em um dia?","1440|1240|1400|1640"],
+["What is the Roman numeral XL?|Que vaut le chiffre romain XL ?|¿Cuánto vale el número romano XL?|Was bedeutet die römische Zahl XL?|Quanto vale o número romano XL?","40|60|90|14"],
+["Keys on a standard piano?|Touches d’un piano standard ?|¿Teclas de un piano estándar?|Tasten eines Standardklaviers?|Teclas de um piano padrão?","88|76|92|100"],
+["Atomic number of carbon?|Numéro atomique du carbone ?|¿Número atómico del carbono?|Ordnungszahl von Kohlenstoff?|Número atômico do carbono?","6|8|12|4"],
+["First digits of pi?|Premières décimales de pi ?|¿Primeras cifras de pi?|Erste Ziffern von Pi?|Primeiros dígitos de pi?","3.14|3.41|2.71|3.12"]];
+const Q=R.map(([a,b])=>[a.split('|'),b.split('|'),0]),LI={en:0,fr:1,es:2,de:3,pt:4};
+const L={
+en:{tag:"Think fast. Play smart.",solo:"Solo",soloD:"Beat your own best",online:"Online",onlineD:"Race the room",qb:"Questions: built-in",ql:"Questions: live API",lives:"Lives",play:"Play",again:"Play again",home:"Home",s:"Beat the Clock",sd:"90s on the clock. Each right answer adds 15s. A miss costs a 5s stall.",p:"Score Rush",pd:"30s per question. Answer faster to score more. Don’t run out of lives.",b:"Quiz Circuit",bd:"Answer right to roll the die and race around the board.",plus:"+15s!",stall:"Stalled 5s…",up:"Time’s up!",ans:"Answered",tu:"Time used",lobby:"Lobby",still:"still playing…",you:"You",win:"You win! 🏆",rank:"Final ranking",stand:"Standings",gain:"+{0} points!",lost:"Life lost",over:"Game over",score:"Score",rounds:"rounds",first:"First to 🏁 wins",leg:"? mystery · »2 forward 2 · ⛓ prison (2 turns) · «2 back 2 · ⇄ swap places",mys:"{0} opens a mystery box…",fw:"{0} skips ahead {1}",bk:"{0} goes back {1}",pr:"{0} is in prison for {1} turn(s)",sx:"{0} stalls for {1} turn(s)",sw:"{0} swaps with {1}",stl:"{0} is stalled",turn:"Your turn",thk:"{0} is answering…",miss:"{0} missed",roll:"{0} rolls a {1}",wins:"{0} wins"},
+fr:{tag:"Réfléchis vite. Joue malin.",solo:"Solo",soloD:"Bats ton record",online:"En ligne",onlineD:"Défie la salle",qb:"Questions : intégrées",ql:"Questions : API en direct",lives:"Vies",play:"Jouer",again:"Rejouer",home:"Accueil",s:"Contre la montre",sd:"90 s au compteur. Chaque bonne réponse ajoute 15 s. Une erreur = 5 s de pause.",p:"Course aux points",pd:"30 s par question. Plus tu réponds vite, plus tu marques. Garde tes vies.",b:"Circuit Quiz",bd:"Réponds juste pour lancer le dé et avancer sur le plateau.",plus:"+15 s !",stall:"Pause de 5 s…",up:"Temps écoulé !",ans:"Réponses",tu:"Temps utilisé",lobby:"Salon",still:"toujours en jeu…",you:"Toi",win:"Tu gagnes ! 🏆",rank:"Classement final",stand:"Classement",gain:"+{0} points !",lost:"Vie perdue",over:"Partie terminée",score:"Score",rounds:"manches",first:"Le premier à 🏁 gagne",leg:"? mystère · »2 avance de 2 · ⛓ prison (2 tours) · «2 recule de 2 · ⇄ échange de place",mys:"{0} ouvre une boîte mystère…",fw:"{0} avance de {1}",bk:"{0} recule de {1}",pr:"{0} est en prison pour {1} tour(s)",sx:"{0} passe {1} tour(s)",sw:"{0} échange avec {1}",stl:"{0} passe son tour",turn:"À toi de jouer",thk:"{0} réfléchit…",miss:"{0} s’est trompé",roll:"{0} fait {1}",wins:"{0} gagne"},
+es:{tag:"Piensa rápido. Juega con cabeza.",solo:"Individual",soloD:"Supera tu récord",online:"En línea",onlineD:"Compite en la sala",qb:"Preguntas: integradas",ql:"Preguntas: API en vivo",lives:"Vidas",play:"Jugar",again:"Jugar de nuevo",home:"Inicio",s:"Contrarreloj",sd:"90 s en el reloj. Cada acierto suma 15 s. Un fallo = 5 s de pausa.",p:"Racha de puntos",pd:"30 s por pregunta. Responde rápido para puntuar más. No pierdas tus vidas.",b:"Circuito Quiz",bd:"Acierta para tirar el dado y avanzar por el tablero.",plus:"¡+15 s!",stall:"Pausa de 5 s…",up:"¡Se acabó el tiempo!",ans:"Respondidas",tu:"Tiempo usado",lobby:"Sala",still:"sigue jugando…",you:"Tú",win:"¡Ganas! 🏆",rank:"Clasificación final",stand:"Clasificación",gain:"¡+{0} puntos!",lost:"Vida perdida",over:"Fin de la partida",score:"Puntuación",rounds:"rondas",first:"El primero en llegar a 🏁 gana",leg:"? misterio · »2 avanza 2 · ⛓ prisión (2 turnos) · «2 retrocede 2 · ⇄ cambia de sitio",mys:"{0} abre una caja misteriosa…",fw:"{0} avanza {1}",bk:"{0} retrocede {1}",pr:"{0} está en prisión {1} turno(s)",sx:"{0} pierde {1} turno(s)",sw:"{0} cambia de sitio con {1}",stl:"{0} pierde el turno",turn:"Tu turno",thk:"{0} está respondiendo…",miss:"{0} falló",roll:"{0} saca un {1}",wins:"Gana {0}"},
+de:{tag:"Schnell denken. Clever spielen.",solo:"Solo",soloD:"Übertreffe deinen Rekord",online:"Online",onlineD:"Tritt gegen den Raum an",qb:"Fragen: integriert",ql:"Fragen: Live-API",lives:"Leben",play:"Spielen",again:"Nochmal spielen",home:"Start",s:"Gegen die Uhr",sd:"90 s auf der Uhr. Jede richtige Antwort gibt 15 s. Ein Fehler = 5 s Pause.",p:"Punkterausch",pd:"30 s pro Frage. Schneller antworten bringt mehr Punkte. Verliere nicht alle Leben.",b:"Quiz-Rundkurs",bd:"Antworte richtig, würfle und renne um das Spielbrett.",plus:"+15 s!",stall:"5 s Pause…",up:"Zeit abgelaufen!",ans:"Beantwortet",tu:"Benötigte Zeit",lobby:"Lobby",still:"spielt noch…",you:"Du",win:"Du gewinnst! 🏆",rank:"Endstand",stand:"Rangliste",gain:"+{0} Punkte!",lost:"Leben verloren",over:"Spiel vorbei",score:"Punktzahl",rounds:"Runden",first:"Wer zuerst 🏁 erreicht, gewinnt",leg:"? Überraschung · »2 vor 2 · ⛓ Gefängnis (2 Runden) · «2 zurück 2 · ⇄ Plätze tauschen",mys:"{0} öffnet eine Überraschungsbox…",fw:"{0} rückt {1} vor",bk:"{0} geht {1} zurück",pr:"{0} sitzt {1} Runde(n) im Gefängnis",sx:"{0} setzt {1} Runde(n) aus",sw:"{0} tauscht mit {1}",stl:"{0} setzt aus",turn:"Du bist dran",thk:"{0} antwortet…",miss:"{0} lag falsch",roll:"{0} würfelt eine {1}",wins:"{0} gewinnt"},
+pt:{tag:"Pense rápido. Jogue esperto.",solo:"Solo",soloD:"Supere seu recorde",online:"Online",onlineD:"Dispute na sala",qb:"Perguntas: integradas",ql:"Perguntas: API ao vivo",lives:"Vidas",play:"Jogar",again:"Jogar de novo",home:"Início",s:"Contra o Relógio",sd:"90 s no relógio. Cada acerto soma 15 s. Um erro = 5 s de pausa.",p:"Corrida de Pontos",pd:"30 s por pergunta. Responda rápido para pontuar mais. Não perca todas as vidas.",b:"Circuito Quiz",bd:"Acerte para rolar o dado e avançar pelo tabuleiro.",plus:"+15 s!",stall:"Pausa de 5 s…",up:"Tempo esgotado!",ans:"Respondidas",tu:"Tempo usado",lobby:"Sala",still:"ainda jogando…",you:"Você",win:"Você venceu! 🏆",rank:"Classificação final",stand:"Classificação",gain:"+{0} pontos!",lost:"Vida perdida",over:"Fim de jogo",score:"Pontuação",rounds:"rodadas",first:"O primeiro a chegar à 🏁 vence",leg:"? mistério · »2 avança 2 · ⛓ prisão (2 turnos) · «2 volta 2 · ⇄ troca de lugar",mys:"{0} abre uma caixa misteriosa…",fw:"{0} avança {1}",bk:"{0} volta {1}",pr:"{0} está preso por {1} turno(s)",sx:"{0} perde {1} turno(s)",sw:"{0} troca de lugar com {1}",stl:"{0} perde a vez",turn:"Sua vez",thk:"{0} está respondendo…",miss:"{0} errou",roll:"{0} tirou {1}",wins:"{0} venceu"}};
+let lang=(navigator.language||'en').slice(0,2),live=0;if(!L[lang])lang='en';
+const t=(k,...a)=>L[lang][k].replace(/\{(\d)\}/g,(_,i)=>a[i]);
+function ui(){document.documentElement.lang=lang;document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));$('#src').textContent=t(live?'ql':'qb');
+$('#lg').innerHTML=Object.keys(L).map(c=>`<button class="${c==lang?'sel':''}" data-g="${c}">${c.toUpperCase()}</button>`).join('');document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{lang=b.dataset.g;used=[];ui()})}
+let API=[];/* Live questions from Open Trivia DB; falls back silently to the built-in bank */
+async function load(){try{const r=await fetch('https://opentdb.com/api.php?amount=20&type=multiple'),j=await r.json();if(j.response_code==0){const d=s=>{const e=document.createElement('textarea');e.innerHTML=s;return e.value};API=j.results.map(x=>[d(x.question),[x.correct_answer,...x.incorrect_answers].map(d),0]);live=1;used=[];ui()}}catch(e){}}
+const MODES=[{id:'s',n:'Beat the Clock',i:'⏱️',d:'90s on the clock. Each right answer adds 15s. A miss costs a 5s stall.'},{id:'p',n:'Score Rush',i:'⚡',d:'30s per question. Answer faster to score more. Don’t run out of lives.'},{id:'b',n:'Quiz Circuit',i:'🎲',d:'Answer right to roll the die and race around the board.',on:1}];
+const $=s=>document.querySelector(s),sl=ms=>new Promise(r=>setTimeout(r,ms)),ri=n=>Math.floor(Math.random()*n),f1=x=>x.toFixed(1);
+let M='s',ON=0,LV=3,used=[],run=0,tm=null,last=null;
+function scr(id){clearInterval(tm);if(id=='home')run++;document.querySelectorAll('.s').forEach(x=>x.classList.toggle('on',x.id==id))}
+function quit(){run++;scr('home')}
+function menu(){$('#mt').textContent=t(ON?'online':'solo');const ms=MODES.filter(m=>ON||!m.on);if(!ms.some(m=>m.id==M))M=ms[0].id;
+$('#ml').innerHTML=ms.map(m=>`<button class="mc${m.id==M?' sel':''}" data-m="${m.id}"><i>${m.i}</i><div><b>${t(m.id)}</b><span>${t(m.id+'d')}</span></div></button>`).join('');
+document.querySelectorAll('.mc').forEach(b=>b.onclick=()=>{M=b.dataset.m;menu()});$('#lvw').style.display=M=='p'?'block':'none';
+$('#lvs').innerHTML=[3,4,5].map(n=>`<button class="${n==LV?'sel':''}" data-l="${n}">${'❤'.repeat(n)}</button>`).join('');document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{LV=+b.dataset.l;menu()});scr('modes')}
+document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{ON=+b.dataset.o;menu()});
+$('#go').onclick=()=>start();$('#again').onclick=()=>start();
+function start(){run++;used=[];$('#gn').textContent=t(M);$('#side').innerHTML='';say('');bar(1);scr('game');({s:surv,p:pts,b:board})[M]()}
+const say=t=>$('#msg').textContent=t,bar=p=>$('#bar').style.width=Math.max(0,Math.min(1,p))*100+'%';
+function pick(){const A=API.length&&lang=='en',P=A?API:Q;if(used.length>=P.length)used=[];let i;do i=ri(P.length);while(used.includes(i));used.push(i);const[s,o,a]=P[i],q=A?s:s[LI[lang]],ix=o.map((_,k)=>k).sort(()=>Math.random()-.5);return{q,o:ix.map(k=>o[k]),a:ix.indexOf(a)}}
+function ask(q,cb){$('#q').textContent=q.q;const bx=$('#opts');bx.innerHTML='';let d=0;const rev=()=>bx.querySelectorAll('button').forEach((x,k)=>{x.disabled=true;if(k==q.a)x.classList.add('ok')});
+q.o.forEach((t,i)=>{const b=document.createElement('button');b.className='op';b.innerHTML=`<em>${'ABCD'[i]}</em><span></span>`;b.lastChild.textContent=t;b.onclick=()=>{if(d)return;d=1;rev();if(i!=q.a)b.classList.add('no');cb(i==q.a)};bx.append(b)});return()=>{if(d)return;d=1;rev()}}
+function end(t,h){clearInterval(tm);$('#ot').textContent=t;$('#ob').innerHTML=h;scr('over')}
+/* BEAT THE CLOCK */
+function simBot(){let t=90,u=0,n=0;for(;;){const d=3+Math.random()*6;if(d>=t)break;t-=d;u+=d;if(Math.random()<.7){n++;t+=15}else{if(5>=t)break;t-=5;u+=5}}return{n,time:u+t}}
+function surv(){const my=run,dead=()=>my!=run;let t=90,n=0,el=0,over=0,cancel;const hud=()=>{$('#h1').textContent='⏱ '+f1(Math.max(t,0))+'s';$('#h2').textContent='✔ '+n;bar(t/90)};
+const nx=()=>{if(over||dead())return;say('');cancel=ask(pick(),ok=>{if(ok){n++;t+=15;say(t('plus'));setTimeout(nx,500)}else{say(t('stall'));setTimeout(nx,5000)}hud()})};
+tm=setInterval(()=>{t-=.1;el+=.1;hud();if(t<=0){over=1;cancel&&cancel();clearInterval(tm);fin()}},100);hud();nx();
+async function fin(){const bots=ON?['Bot A','Bot B','Bot C'].map(x=>({x,...simBot()})):[],rows=[{x:'You',n,time:el}];$('#opts').innerHTML='';$('#q').textContent=t('up');
+if(!ON)return end(t('up'),`<div class="card">${t('ans')}: <b>${n}</b><br>${t('tu')}: <b>${f1(el)}s</b></div>`);
+const draw=()=>$('#side').innerHTML='<div class="card"><b>'+t('lobby')+'</b><br>'+['You',...bots.map(b=>b.x)].map(x=>{const r=rows.find(r=>r.x==x);return (x=='You'?t('you'):x)+': '+(r?r.n+' ✔ · '+f1(r.time)+'s':t('still'))}).join('<br>')+'</div>';draw();
+for(const b of [...bots].sort((a,b)=>a.time-b.time)){await sl(1200+ri(1200));if(dead())return;rows.push(b);draw()}
+await sl(900);if(dead())return;rows.sort((a,b)=>b.n-a.n||a.time-b.time);end(rows[0].x=='You'?t('win'):t('rank'),`<div class="card">${rows.map((r,i)=>`${i+1}. ${r.x=='You'?t('you'):r.x}: ${r.n} ✔ · ${f1(r.time)}s`).join('<br>')}</div>`)}}
+/* SCORE RUSH */
+async function pts(){const my=run,dead=()=>my!=run,P=[{x:'You',l:LV,p:0,r:0}];if(ON)['Bot A','Bot B','Bot C'].forEach(x=>P.push({x,l:LV,p:0,r:0}));
+const tbl=()=>$('#side').innerHTML='<div class="card"><b>'+t('stand')+'</b><br>'+[...P].sort((a,b)=>b.r-a.r||b.p-a.p).map(p=>`${p.x=='You'?t('you'):p.x}: ${p.p} ★ ${'❤'.repeat(p.l)||'✖'}`).join('<br>')+'</div>';
+const alive=()=>P.filter(p=>p.l>0).length;tbl();
+while(!dead()&&(ON?alive()>1:P[0].l>0)){const me=P[0];
+if(me.l>0){await new Promise(res=>{let s=30,c;const h=()=>{$('#h1').textContent='⏱ '+Math.ceil(s)+'s';$('#h2').textContent='❤'.repeat(me.l)+'  ★'+me.p;bar(s/30)};
+const fin=ok=>{clearInterval(tm);const g=s>=21?3:s>=11?2:1;if(ok){me.p+=g;say(t('gain',g))}else{me.l--;say(t('lost'))}h();res()};
+c=ask(pick(),fin);h();tm=setInterval(()=>{s-=.1;h();if(s<=0){c();fin(0)}},100)});me.r++}
+P.slice(1).forEach(b=>{if(b.l>0){b.r++;if(Math.random()<.65)b.p+=[3,3,2,2,1][ri(5)];else b.l--}});
+if(dead())return;tbl();await sl(2200)}
+if(dead())return;const R=[...P].sort((a,b)=>b.r-a.r||b.p-a.p);
+end(ON?(P[0].l>0?t('win'):t('over')):t('over'),`<div class="card">${ON?R.map((p,i)=>`${i+1}. ${p.x=='You'?t('you'):p.x}: ${p.p} ★ · ${p.r} ${t('rounds')}`).join('<br>'):t('score')+': <b>'+P[0].p+'</b> ★ · '+P[0].r+' '+t('rounds')}</div>`)}
+/* QUIZ CIRCUIT */
+const N=24,T={3:'M',5:'F2',7:'P2',9:'M',11:'B2',13:'W',15:'M',17:'P2',19:'F2',21:'B2',22:'M'},LB={M:'?',F2:'»2',P2:'⛓',B2:'«2',W:'⇄'};
+async function board(){const my=run,dead=()=>my!=run,P=[[t('you'),'#ff5fa2'],['Bot A','#2ec4b6'],['Bot B','#ffb703'],['Bot C','#4895ef']].map(([n,c])=>({n,c,pos:0,sk:0}));
+const draw=()=>{let h='';for(let i=0;i<=N;i++){const a=i/(N+1)*2*Math.PI-Math.PI/2,x=160+135*Math.cos(a),y=160+135*Math.sin(a);
+h+=`<div class="t" style="left:${x}px;top:${y}px">${i==N?'🏁':i==0?'S':LB[T[i]]||''}${P.filter(p=>p.pos==i).map(p=>`<span class="k" style="background:${p.c}"></span>`).join('')}</div>`}
+$('#bd').innerHTML=h;$('#h2').textContent=P.some(p=>p.sk)?'⏸ '+P.filter(p=>p.sk).map(p=>p.n+' '+p.sk).join(', '):''};
+$('#side').innerHTML='<div id="bd"></div><div class="card"><small>'+t('leg')+'</small></div>';$('#h1').textContent=t('first');bar(1);
+const mv=(p,d)=>p.pos=Math.max(0,Math.min(N,p.pos+d));
+async function land(p,c){if(c=='M'){c=['F1','F2','S1','P2','B1','B2','W'][ri(7)];say(t('mys',p.n));await sl(800)}
+const k=c[0],d=+c[1]||0;if(k=='F'){say(t('fw',p.n,d));mv(p,d)}else if(k=='B'){say(t('bk',p.n,d));mv(p,-d)}
+else if(k=='S'||k=='P'){say(t(k=='P'?'pr':'sx',p.n,d));p.sk=d}
+else{const o=P.filter(x=>x!=p)[ri(3)],t=p.pos;p.pos=o.pos;o.pos=t;say(t('sw',p.n,o.n))}draw();await sl(1000)}
+draw();let w;for(let i=0;!w&&!dead();i=(i+1)%4){const p=P[i];
+if(p.sk>0){p.sk--;say(t('stl',p.n));draw();await sl(900);continue}
+let ok;if(i==0){say(t('turn'));ok=await new Promise(r=>ask(pick(),r))}else{say(t('thk',p.n));$('#q').textContent='…';$('#opts').innerHTML='';await sl(1000);ok=Math.random()<.65}
+if(dead())return;if(!ok){say(t('miss',p.n));await sl(900);continue}
+const d=ri(4);say(t('roll',p.n,d));mv(p,d);draw();await sl(900);if(p.pos<N&&T[p.pos])await land(p,T[p.pos]);if(dead())return;
+w=P.find(x=>x.pos>=N)}
+if(dead())return;end(w===P[0]?t('win'):t('wins',w.n),'<div class="card">'+[...P].sort((a,b)=>b.pos-a.pos).map((p,i)=>`${i+1}. ${p.n} (#${p.pos})`).join('<br>')+'</div>')}
+ui();load();
+</script></body></html>
